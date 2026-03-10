@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Chamados Atlético Mineiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #11141b;
+    --surface2: #181c26;
+    --border: rgba(255,255,255,0.07);
+    --s1: #3b82f6;
+    --s1bg: rgba(59,130,246,0.12);
+    --s2: #a855f7;
+    --s2bg: rgba(168,85,247,0.12);
+    --s3: #f97316;
+    --s3bg: rgba(249,115,22,0.12);
+    --s4: #22c55e;
+    --s4bg: rgba(34,197,94,0.12);
+    --done: #94a3b8;
+    --donebg: rgba(148,163,184,0.1);
+    --hold: #eab308;
+    --holdbg: rgba(234,179,8,0.1);
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --alta: #ef4444;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #3b82f6, #a855f7);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo h1 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+  .logo span { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .header-right {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .badge-date {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .filter-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px 6px 34px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    width: 220px;
+    outline: none;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .filter-input:focus { border-color: var(--s1); }
+  .search-wrap { position: relative; }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 14px; pointer-events: none;
+  }
+
+  /* MAIN */
+  main { padding: 28px 32px; }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 12px 12px 0 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .kpi:hover, .kpi.active { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .kpi:hover::before, .kpi.active::before { opacity: 1; }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--accent); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .kpi-bar { height: 3px; background: var(--surface2); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .kpi-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 1s ease; }
+
+  /* RESPONSÁVEIS CHART */
+  .section-row {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel-body { padding: 20px; }
+
+  /* RESPONSÁVEL BARS */
+  .resp-list { display: flex; flex-direction: column; gap: 10px; }
+  .resp-row { display: flex; align-items: center; gap: 12px; }
+  .resp-name {
+    width: 80px; font-size: 12px; font-weight: 500;
+    color: var(--text); text-align: right; flex-shrink: 0;
+  }
+  .resp-bar-wrap { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .resp-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .resp-count { font-size: 12px; color: var(--muted); width: 24px; text-align: right; flex-shrink: 0; }
+
+  /* RING CHART */
+  .ring-wrap { display: flex; align-items: center; justify-content: center; padding: 20px 0; }
+  svg.ring { overflow: visible; }
+  .ring-legend { display: flex; flex-direction: column; gap: 8px; margin-left: 24px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* KANBAN */
+  .kanban-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .column {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .col-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .col-header::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--col-accent);
+  }
+  .col-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--col-accent);
+  }
+  .col-count {
+    background: var(--col-bg);
+    color: var(--col-accent);
+    border: 1px solid var(--col-accent);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 8px;
+    font-family: 'Syne', sans-serif;
+  }
+  .col-cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    animation: fadeUp 0.4s ease forwards;
+    opacity: 0;
+    position: relative;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:hover { border-color: var(--col-accent); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+  .card-num {
+    font-size: 10px;
+    color: var(--col-accent);
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    margin-bottom: 5px;
+    letter-spacing: 0.05em;
+  }
+  .card-title {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tag.resp { background: var(--col-bg); color: var(--col-accent); }
+  .tag.alta { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 520px;
+    max-width: 90vw;
+    padding: 28px;
+    transform: scale(0.95);
+    transition: transform 0.2s;
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-close {
+    position: absolute; top: 18px; right: 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-badge {
+    display: inline-block;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .modal-field label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); display: block; margin-bottom: 4px; }
+  .modal-field p { font-size: 13px; color: var(--text); }
+  .modal-field.full { grid-column: 1 / -1; }
+  .modal-field p.status-text {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 28px 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .empty svg { margin-bottom: 8px; opacity: 0.3; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  @media (max-width: 1400px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .kanban { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .section-row { grid-template-columns: 1fr; }
+    .kanban { grid-template-columns: 1fr 1fr; }
+    main { padding: 16px; }
+    header { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎫</div>
+    <div>
+      <h1>Chamados — Planejamento</h1>
+      <span>Atlético Mineiro S.A.F</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-date">📅 05 Mar 2026</span>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="filter-input" id="search" type="text" placeholder="Filtrar tickets..." />
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- KPI -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Charts Row -->
+  <div class="section-row">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Tickets por Responsável</span>
+      </div>
+      <div class="panel-body">
+        <div class="resp-list" id="respChart"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Distribuição por Semana</span>
+      </div>
+      <div class="panel-body">
+        <div class="ring-wrap" id="ringWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kanban -->
+  <div class="kanban-title">Quadro Kanban</div>
+  <div class="kanban" id="kanban"></div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"Número":612,"RESPONSAVEL ":"—","Título":"Câmeras não funcionam","Cliente":"Loja do Galo Arena MRV","STATUS ":"NÃO TEMOS AS CAMERAS - CAMPANA COMPRAR","Planejamento ":"SEMANA 4","QUADRO":"SEMANA 4","Prioridade":"Baixa"},{"Número":692,"RESPONSAVEL ":"—","Título":"ARENAMRV - Interface Down - CM-CA-7Q-15 - TK-NEXA-153413","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CATWALK","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":762,"RESPONSAVEL ":"—","Título":"Rtmp - Câmeras Dome","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":767,"RESPONSAVEL ":"YOUNES","Título":"ENC: Problemas Avigilon - Operação CCO","Cliente":"Atlético Mineiro S.A.F","STATUS ":"YOUNES","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":775,"RESPONSAVEL ":"YOUNES","Título":"Avigilon - Processo de Reprodução de Gravações","Cliente":"Atlético Mineiro S.A.F","STATUS ":"YOUNES","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":784,"RESPONSAVEL ":"SALUM","Título":"ARENAMRV - [AP DOWN] - AP018AMRVST22-CW63 - TK - 153878","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CATWALK -EM CONJUNTO NEXA, E TIME DE CAMPO","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":812,"RESPONSAVEL ":"SALUM","Título":"ARENAMRV - AP019AMRVST21-CW61 : Access point status is Down - Ticket: 153866","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CATWALK -EM CONJUNTO NEXA, E TIME DE CAMPO","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":815,"RESPONSAVEL ":"DARIO","Título":"CFTV - Client Avigilon - Guilherme Ribeiro do Almoxarifado","Cliente":"Atlético Mineiro S.A.F","STATUS ":"PROVAVELMENTE VAI SER CANCELADO","Planejamento ":"HOLD","QUADRO":"HOLD","Prioridade":"Baixa"},{"Número":816,"RESPONSAVEL ":"YOUNES","Título":"Avaliar Liberação de Licença","Cliente":"Atlético Mineiro S.A.F","STATUS ":"","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":828,"RESPONSAVEL ":"—","Título":"ARENAMRV - [AP DOWN] - AP061AMRVST29-CW44 - TK - 154167","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CATWALK","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":831,"RESPONSAVEL ":"—","Título":"ARENAMRV - [AP DOWN] - AP012AMRVST03-3P15- TK - 154202","Cliente":"Atlético Mineiro S.A.F","STATUS ":"AGUARDANDO APROVAÇÃO DA ENGENHARIA","Planejamento ":"HOLD - SEMANA 4","QUADRO":"SEMANA 4","Prioridade":"Baixa"},{"Número":844,"RESPONSAVEL ":"TIME ABT","Título":"ARENAMRV - [AP DOWN] - AP036AMRVST27-ES21- TK - 154342","Cliente":"Atlético Mineiro S.A.F","STATUS ":"ESPLANADA","Planejamento ":"SEMANA 1","QUADRO":"SEMANA 1","Prioridade":"Baixa"},{"Número":845,"RESPONSAVEL ":"—","Título":"Relatório - Acesso Facial (Almoxarifado CAM)","Cliente":"Atlético Mineiro S.A.F","STATUS ":"RETIRAR INFORMAÇÕES FISICAMENTE","Planejamento ":"SEMANA 1","QUADRO":"SEMANA 1","Prioridade":"Baixa"},{"Número":856,"RESPONSAVEL ":"—","Título":"Perfil de Acesso - DSS - Nilo","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":860,"RESPONSAVEL ":"—","Título":"Realocação de Câmera Sede CAM 29","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":862,"RESPONSAVEL ":"YOUNES","Título":"Remover licença DSS câmera CF-5A-4Q-50 Oeste portão 12","Cliente":"Atlético Mineiro S.A.F","STATUS ":"","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":864,"RESPONSAVEL ":"—","Título":"Câmeras Estapar","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":877,"RESPONSAVEL ":"TIME ABT","Título":"ARENAMRV - [AP FLAPS] - AP031AMRVST27-ES23- TK - 154589","Cliente":"Atlético Mineiro S.A.F","STATUS ":"ESPLANADA","Planejamento ":"SEMANA 1","QUADRO":"SEMANA 1","Prioridade":"Baixa"},{"Número":886,"RESPONSAVEL ":"TIME ABT","Título":"ARENAMRV - [AP DOWN] - AP029AMRVST25-ES06- TK - 154691","Cliente":"Atlético Mineiro S.A.F","STATUS ":"ESPLANADA","Planejamento ":"SEMANA 1","QUADRO":"SEMANA 1","Prioridade":"Baixa"},{"Número":887,"RESPONSAVEL ":"—","Título":"[AP DOWN] - AP013AMRVST29-CW16 : Access point status is Down - Tk - 154710","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CATWALK","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":888,"RESPONSAVEL ":"CAMPANA","Título":"Chamado 612","Cliente":"Atlético Mineiro S.A.F","STATUS ":"NÃO TEMOS AS CAMERAS - CAMPANA COMPRAR","Planejamento ":"SEMANA 4","QUADRO":"SEMANA 4","Prioridade":"Baixa"},{"Número":889,"RESPONSAVEL ":"YOUNES","Título":"Reconhecimento Facial - DSS (urgente)","Cliente":"Atlético Mineiro S.A.F","STATUS ":"","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":891,"RESPONSAVEL ":"CAMPANA","Título":"Datacenter - Planejar limpeza dos Filtros","Cliente":"Atlético Mineiro S.A.F","STATUS ":"FILTRO DO AR DO DATA CENTER","Planejamento ":"HOLD","QUADRO":"HOLD","Prioridade":"Baixa"},{"Número":895,"RESPONSAVEL ":"SALUM","Título":"Cftv off-line elevador 7","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":896,"RESPONSAVEL ":"—","Título":"[AP DOWN] - AP029AMRVST18-CW21 : Access point status is Down - Tk Nexa - 154785","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CATWALK","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":901,"RESPONSAVEL ":"DARIO","Título":"Cftv manutenção Recepção - Sede","Cliente":"Atlético Mineiro S.A.F","STATUS ":"PROJETO - MUDANÇA DE POSIÇÃO","Planejamento ":"SEMANA 4 - HOLD","QUADRO":"SEMANA 4","Prioridade":"Baixa"},{"Número":902,"RESPONSAVEL ":"—","Título":"Cftv manutenção - Sede CAM29","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":903,"RESPONSAVEL ":"YOUNES","Título":"Transferência de licença de câmeras urgente!","Cliente":"Atlético Mineiro S.A.F","STATUS ":"","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Alta"},{"Número":904,"RESPONSAVEL ":"SALUM","Título":"Câmeras Estapar - DSS","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":908,"RESPONSAVEL ":"—","Título":"Nomenclatura câmeras sede","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":910,"RESPONSAVEL ":"CAMPANA","Título":"Orçamento – Infraestrutura de Rede Tribuna - ABT","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"SEMANA 2","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":911,"RESPONSAVEL ":"DARIO","Título":"[AP DOWN] - AP036AMRVST27-1PCX : Access point status is Down - TK - 154863","Cliente":"Atlético Mineiro S.A.F","STATUS ":"AGUARDANDO ORÇAMENTO DA CAMPANA","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":913,"RESPONSAVEL ":"—","Título":"Identificação de Fibras DC1 - DC2","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":914,"RESPONSAVEL ":"DARIO","Título":"Chamados Sem Atualização / 2025","Cliente":"Atlético Mineiro S.A.F","STATUS ":"","Planejamento ":"SEMANA 1","QUADRO":"SEMANA 1","Prioridade":"Baixa"},{"Número":916,"RESPONSAVEL ":"SALUM","Título":"Cftv off-line elevador 9","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CAMERA TESTADA E FUNCIONANDO","Planejamento ":"SEMANA 1","QUADRO":"SEMANA 1","Prioridade":"Baixa"},{"Número":917,"RESPONSAVEL ":"DARIO","Título":"Controle de Acesso - Sede","Cliente":"Atlético Mineiro S.A.F","STATUS ":"AGUARDANDO VINICIUS FUAD","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":918,"RESPONSAVEL ":"—","Título":"Perfil de Acesso - DSS","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":921,"RESPONSAVEL ":"SALUM","Título":"Cftv off-line elevador 9","Cliente":"Atlético Mineiro S.A.F","STATUS ":"CAMERA TESTADA E FUNCIONANDO","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":922,"RESPONSAVEL ":"—","Título":"Câmeras Estapar CHAMADO JÁ FOI ABERTO E NÃO RESOLVIDO.","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE - CHAMADO 904","Planejamento ":"FECHADO","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":923,"RESPONSAVEL ":"—","Título":"Limpeza das Capas de Cúpulas das Câmeras","Cliente":"Atlético Mineiro S.A.F","STATUS ":"FORA DO ESCOPO","Planejamento ":"HOLD","QUADRO":"HOLD","Prioridade":"Baixa"},{"Número":924,"RESPONSAVEL ":"YOUNES","Título":"Câmeras offline","Cliente":"Atlético Mineiro S.A.F","STATUS ":"","Planejamento ":"SEMANA 2","QUADRO":"SEMANA 2","Prioridade":"Baixa"},{"Número":926,"RESPONSAVEL ":"TIME ABT","Título":"[AP DOWN] - AP023AMRVST27-ES13: Access point status is Down - Tk - 154972","Cliente":"Atlético Mineiro S.A.F","STATUS ":"ESPLANADA","Planejamento ":"SEMANA 1","QUADRO":"SEMANA 1","Prioridade":"Baixa"},{"Número":927,"RESPONSAVEL ":"—","Título":"Informações para ativação do - AP EIXO 03 - 9 PAVIMENTO","Cliente":"Atlético Mineiro S.A.F","STATUS ":"DONE","Planejamento ":"","QUADRO":"DONE","Prioridade":"Baixa"},{"Número":932,"RESPONSAVEL ":"SALUM","Título":"CFTV OFFILINE - ELEVADOR 20","Cliente":"—","STATUS ":"INTERMITÊNCIA - CAMERA FUNCIONAL","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":931,"RESPONSAVEL ":"YOUNES","Título":"REPARO DE CAMERA - CF 3A5Q71","Cliente":"—","STATUS ":"","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"},{"Número":930,"RESPONSAVEL ":"YOUNES","Título":"CFTV - CONFIGURAÇÃO DOME VISITANTE","Cliente":"—","STATUS ":"","Planejamento ":"SEMANA 3","QUADRO":"SEMANA 3","Prioridade":"Baixa"}];
+
+const COLS = [
+  { key: 'SEMANA 1', label: 'Semana 1', icon: '1️⃣', accent: '#3b82f6', bg: 'rgba(59,130,246,0.12)' },
+  { key: 'SEMANA 2', label: 'Semana 2', icon: '2️⃣', accent: '#a855f7', bg: 'rgba(168,85,247,0.12)' },
+  { key: 'SEMANA 3', label: 'Semana 3', icon: '3️⃣', accent: '#f97316', bg: 'rgba(249,115,22,0.12)' },
+  { key: 'SEMANA 4', label: 'Semana 4', icon: '4️⃣', accent: '#22c55e', bg: 'rgba(34,197,94,0.12)' },
+  { key: 'DONE',    label: 'Done ✓',   icon: '✅', accent: '#94a3b8', bg: 'rgba(148,163,184,0.1)' },
+];
+
+const COL_MAP = {};
+COLS.forEach(c => COL_MAP[c.key] = c);
+// HOLD merged into no column — will show in HOLD cards but not main kanban
+// We actually want to show HOLD somewhere — let's skip for now and note count in KPIs.
+
+let activeFilter = null;
+let searchTerm = '';
+
+function getFiltered() {
+  let d = DATA;
+  if (activeFilter) d = d.filter(t => t.QUADRO === activeFilter);
+  if (searchTerm) {
+    const s = searchTerm.toLowerCase();
+    d = d.filter(t =>
+      t['Título'].toLowerCase().includes(s) ||
+      String(t.Número).includes(s) ||
+      t['RESPONSAVEL '].toLowerCase().includes(s)
+    );
+  }
+  return d;
+}
+
+// ---- KPI ----
+function renderKPIs() {
+  const total = DATA.length;
+  const done = DATA.filter(t => t.QUADRO === 'DONE').length;
+  const alta = DATA.filter(t => t.Prioridade === 'Alta').length;
+  const hold = DATA.filter(t => t.QUADRO === 'HOLD').length;
+  const pct = Math.round(done / total * 100);
+
+  const kpis = [
+    { label: 'Total Tickets', value: total, sub: 'Todos os chamados', pct: 100, key: null, accent: '#64748b' },
+    { label: 'Semana 1', value: DATA.filter(t=>t.QUADRO==='SEMANA 1').length, sub: 'Em planejamento', pct: DATA.filter(t=>t.QUADRO==='SEMANA 1').length/total*100, key:'SEMANA 1', accent:'#3b82f6' },
+    { label: 'Semana 2', value: DATA.filter(t=>t.QUADRO==='SEMANA 2').length, sub: 'Em planejamento', pct: DATA.filter(t=>t.QUADRO==='SEMANA 2').length/total*100, key:'SEMANA 2', accent:'#a855f7' },
+    { label: 'Semana 3', value: DATA.filter(t=>t.QUADRO==='SEMANA 3').length, sub: 'Em planejamento', pct: DATA.filter(t=>t.QUADRO==='SEMANA 3').length/total*100, key:'SEMANA 3', accent:'#f97316' },
+    { label: 'Semana 4', value: DATA.filter(t=>t.QUADRO==='SEMANA 4').length, sub: 'Em planejamento', pct: DATA.filter(t=>t.QUADRO==='SEMANA 4').length/total*100, key:'SEMANA 4', accent:'#22c55e' },
+    { label: 'Concluídos', value: done, sub: `${pct}% do total`, pct: pct, key:'DONE', accent:'#94a3b8' },
+  ];
+
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = kpis.map(k => `
+    <div class="kpi ${activeFilter===k.key && k.key ? 'active':''}" 
+         style="--accent:${k.accent}" 
+         onclick="setFilter('${k.key}')">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:${k.pct}%"></div></div>
+    </div>
+  `).join('');
+}
+
+// ---- RESPONSÁVEL CHART ----
+function renderRespChart() {
+  const counts = {};
+  DATA.forEach(t => {
+    const r = t['RESPONSAVEL '] || '—';
+    counts[r] = (counts[r]||0) + 1;
+  });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0][1];
+  const colors = ['#3b82f6','#a855f7','#f97316','#22c55e','#eab308','#ec4899','#94a3b8'];
+
+  document.getElementById('respChart').innerHTML = sorted.map(([name, count], i) => `
+    <div class="resp-row">
+      <span class="resp-name">${name}</span>
+      <div class="resp-bar-wrap">
+        <div class="resp-bar" style="width:${count/max*100}%; background:${colors[i%colors.length]}"></div>
+      </div>
+      <span class="resp-count">${count}</span>
+    </div>
+  `).join('');
+}
+
+// ---- RING CHART ----
+function renderRing() {
+  const cats = [
+    { key:'SEMANA 1', color:'#3b82f6' },
+    { key:'SEMANA 2', color:'#a855f7' },
+    { key:'SEMANA 3', color:'#f97316' },
+    { key:'SEMANA 4', color:'#22c55e' },
+    { key:'DONE',     color:'#94a3b8' },
+    { key:'HOLD',     color:'#eab308' },
+  ];
+  const total = DATA.length;
+  const r = 54, cx = 70, cy = 70, stroke = 14;
+  const circ = 2 * Math.PI * r;
+  let offset = 0;
+  let segments = '';
+  cats.forEach(c => {
+    const count = DATA.filter(t=>t.QUADRO===c.key).length;
+    const pct = count / total;
+    const dash = pct * circ;
+    segments += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="${stroke}" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" opacity="0.85"/>`;
+    offset += dash;
+  });
+
+  const legend = cats.map(c => {
+    const count = DATA.filter(t=>t.QUADRO===c.key).length;
+    return `<div class="legend-item"><div class="legend-dot" style="background:${c.color}"></div><span>${c.key} <span style="color:var(--muted)">(${count})</span></span></div>`;
+  }).join('');
+
+  document.getElementById('ringWrap').innerHTML = `
+    <svg class="ring" width="140" height="140" viewBox="0 0 140 140">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e2330" stroke-width="${stroke}"/>
+      ${segments}
+      <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="#e2e8f0" font-family="Syne,sans-serif" font-size="18" font-weight="800">${total}</text>
+      <text x="${cx}" y="${cy+18}" text-anchor="middle" dominant-baseline="middle" fill="#64748b" font-family="DM Sans,sans-serif" font-size="10">tickets</text>
+    </svg>
+    <div class="ring-legend">${legend}</div>
+  `;
+}
+
+// ---- KANBAN ----
+function renderKanban() {
+  const filtered = getFiltered();
+  const kanban = document.getElementById('kanban');
+  kanban.innerHTML = COLS.map(col => {
+    const cards = filtered.filter(t => t.QUADRO === col.key);
+    const cardHTML = cards.length === 0
+      ? `<div class="empty"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><br>Sem tickets</div>`
+      : cards.map((t, i) => `
+        <div class="card" style="animation-delay:${i*0.05}s; --col-accent:${col.accent}; --col-bg:${col.bg}" onclick="openModal(${t.Número})">
+          <div class="card-num">#${t.Número}</div>
+          <div class="card-title">${t['Título']}</div>
+          <div class="card-footer">
+            ${t['RESPONSAVEL '] !== '—' ? `<span class="tag resp">${t['RESPONSAVEL ']}</span>` : '<span class="tag">Sem resp.</span>'}
+            ${t.Prioridade === 'Alta' ? '<span class="tag alta">⚠ Alta</span>' : ''}
+          </div>
+        </div>
+      `).join('');
+
+    return `
+      <div class="column" style="--col-accent:${col.accent}; --col-bg:${col.bg}">
+        <div class="col-header">
+          <span class="col-name">${col.label}</span>
+          <span class="col-count">${cards.length}</span>
+        </div>
+        <div class="col-cards">${cardHTML}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ---- FILTER ----
+function setFilter(key) {
+  activeFilter = (activeFilter === key) ? null : key;
+  renderKPIs();
+  renderKanban();
+}
+
+// ---- MODAL ----
+function openModal(num) {
+  const t = DATA.find(d => d.Número === num);
+  if (!t) return;
+  const col = COL_MAP[t.QUADRO] || { accent:'#64748b', bg:'rgba(100,116,139,0.1)' };
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-badge" style="background:${col.bg}; color:${col.accent}">${t.QUADRO}</div>
+    <div class="modal-title">${t['Título']}</div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Número</label>
+        <p style="font-family:Syne,sans-serif; font-weight:700; color:${col.accent}">#${t.Número}</p>
+      </div>
+      <div class="modal-field">
+        <label>Responsável</label>
+        <p>${t['RESPONSAVEL ']}</p>
+      </div>
+      <div class="modal-field">
+        <label>Cliente</label>
+        <p>${t.Cliente}</p>
+      </div>
+      <div class="modal-field">
+        <label>Prioridade</label>
+        <p style="color:${t.Prioridade==='Alta'?'#ef4444':'#64748b'}">${t.Prioridade === 'Alta' ? '⚠ Alta' : t.Prioridade}</p>
+      </div>
+      <div class="modal-field">
+        <label>Planejamento</label>
+        <p>${t['Planejamento '] || '—'}</p>
+      </div>
+      <div class="modal-field full">
+        <label>Observações / Status</label>
+        <p class="status-text">${t['STATUS '] || 'Sem observações registradas.'}</p>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay') || e.target.closest('.modal-close')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+// ---- SEARCH ----
+document.getElementById('search').addEventListener('input', function() {
+  searchTerm = this.value;
+  renderKanban();
+});
+
+// ---- INIT ----
+renderKPIs();
+renderRespChart();
+renderRing();
+renderKanban();
+</script>
+</body>
+</html>
